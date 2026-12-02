@@ -1,6 +1,6 @@
 'use strict';
 
-// Consent interface retained; no analytics or advertising scripts are installed.
+// Keep Google consent state synchronized with the existing cookie preferences.
 const banner = document.querySelector('#cmplz-cookiebanner-container');
 try { banner.hidden = Boolean(localStorage.getItem('edx_original_consent')); } catch {}
 function saveConsent(value) {
@@ -9,6 +9,9 @@ function saveConsent(value) {
         categories[input.dataset.category] = input.dataset.category === 'cmplz_functional' || value === 'accept' || (value === 'preferences' && input.checked);
     });
     try { localStorage.setItem('edx_original_consent', JSON.stringify({value, categories, date:Date.now()})); } catch {}
+    if (typeof window.gtag === 'function' && typeof window.edxGoogleConsent === 'function') {
+        window.gtag('consent', 'update', window.edxGoogleConsent(categories));
+    }
     banner.hidden = true;
 }
 banner?.querySelector('.cmplz-accept')?.addEventListener('click', () => saveConsent('accept'));
