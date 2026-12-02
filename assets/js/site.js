@@ -139,7 +139,10 @@ document.querySelectorAll('[data-contact-form]').forEach(form => {
             const response = await fetch(form.action, {method:'POST',body:data,headers:{Accept:'application/json'}});
             const result = await response.json();
             status.textContent = result.message;
-            if (result.ok) form.reset();
+            if (response.ok && result.ok === true && result.redirect === '/gracias/') {
+                form.reset();
+                window.location.assign('/gracias/');
+            }
         } catch {
             status.textContent = 'No se ha podido confirmar el envío. Contacte con contacto@eurodronex.com o el 611 623 480.';
         } finally { button.disabled = false; }

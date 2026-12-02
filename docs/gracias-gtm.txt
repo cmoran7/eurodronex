@@ -1,0 +1,13 @@
+Página de agradecimiento: /gracias/
+
+GTM-PZ7W4K2V
+Crear activador de Evento personalizado: contact_form_success (coincidencia exacta).
+Asociarlo a la etiqueta de conversión de destino. Para GA4 puede enviarse como generate_lead y marcarse como evento clave en Analytics.
+No usar una visita a /gracias/ como activador. No mantener otra etiqueta de conversión para el mismo envío.
+submission_id es un identificador aleatorio, sin datos personales; puede usarse para deduplicación en los destinos que la admitan.
+Las etiquetas deben respetar las categorías de consentimiento correspondientes.
+
+La marca de sesión se crea solo después de que send_contact_email devuelve éxito. Se consume en la primera visita a gracias y no vuelve a emitirse por recarga o acceso directo. Los errores conservan su mensaje y no redirigen.
+La confirmación significa que el transporte aceptó el envío; no certifica la llegada a la bandeja del destinatario.
+
+Verificación local: AJAX correcto, error de transporte, respuesta 303 sin JavaScript, acceso directo, recarga, noindex y adaptación a escritorio/móvil. Correo y reCAPTCHA sustituidos en el entorno de prueba; no se enviaron correos reales. Pendiente comprobar entrega real y etiqueta publicada con Tag Assistant tras el despliegue.

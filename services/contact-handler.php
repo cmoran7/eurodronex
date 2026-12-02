@@ -8,11 +8,15 @@ header('Cache-Control: no-store');
 function contact_response(int $status, string $message): never
 {
 	http_response_code($status);
+	if ($status === 200) {
+		$_SESSION['contact_success'] = bin2hex(random_bytes(16));
+	}
 	if (str_contains($_SERVER['HTTP_ACCEPT'] ?? '', 'application/json')) {
 		header('Content-Type: application/json; charset=utf-8');
-		echo json_encode(['ok' => $status === 200, 'message' => $message], JSON_UNESCAPED_UNICODE);
+		echo json_encode(['ok' => $status === 200, 'message' => $message, 'redirect' => $status === 200 ? '/gracias/' : null], JSON_UNESCAPED_UNICODE);
 		exit();
 	}
+	if ($status === 200) redirect_to('/gracias/');
 	session_open();
 	$_SESSION['contact_flash'] = ['message' => $message];
 	$return = is_string($_POST['return_to'] ?? null) ? $_POST['return_to'] : '/contacto';
