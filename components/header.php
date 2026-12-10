@@ -1,3 +1,4 @@
+<?php include_once __DIR__ . '/../services/google-tag-manager-noscript.php'; ?>
 <header
 	data-elementor-type="header"
 	data-elementor-id="43"
