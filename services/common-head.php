@@ -1,7 +1,7 @@
 <meta charset="utf-8">
-<?php include_once __DIR__ . '/google-tag-manager.php'; ?>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title><?= e($pageTitle) ?></title>
+<?php include_once __DIR__ . '/google-tag-manager.php'; ?>
 <meta name="description" content="<?= e($pageDescription) ?>">
 <meta name="robots" content="<?= $config['environment'] === 'production' && empty($pageNoindex) && http_response_code() !== 404 ? 'index, follow, max-image-preview:large' : 'noindex, nofollow' ?>">
 <?php if (empty($pageNoindex)): ?>

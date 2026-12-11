@@ -1,0 +1,13 @@
+EuroDroneX / BlackBeast — adaptación autorizada, 11/12/2026
+
+Activa: services/blackbeast/listener-formularios-eurodronex.html. Original docs/listener-formularios.html intacto.
+Reconoce data-contact-form. Mantiene start_form, submit_form, form_contact, contact, Contact form y opciones form_client_type/form_service/form_building_type.
+Sin captura indiscriminada, texto libre, CSRF, LinkedIn ni almacenamiento de valores. Elimina la clave heredada neo_form_values sin leerla.
+Eventos solo con analytics_storage explícitamente granted. Hashes solo de email/teléfono (incluida variante telefónica para Meta), con ad_storage/ad_user_data/ad_personalization granted. No lee nombre/apellidos/código postal. Recomprueba consentimiento y revisión después del hashing. Si se retira durante el proceso, descarta el evento; no puede deshacer hashes que el navegador ya calculaba.
+Promesa con máximo 700 ms para hashes, sin emisiones tardías tras timeout; el envío espera como máximo 1 segundo por medición antes de navegar. Errores síncronos, rechazos, ausencia del listener o promesas que no terminan no impiden la redirección. Doble envío bloqueado durante petición y espera. Deduplicación por intento, no por usuario.
+Backend de correo, destinatarios, validaciones y seguridad intactos. GTM no es requisito para enviar correo. La disponibilidad real de SMTP/reCAPTCHA sigue siendo necesaria; bloqueadores que bloqueen reCAPTCHA pueden impedir validación, sin cambiar esta seguridad existente.
+
+Pruebas locales automatizadas: consentimiento aceptado, rechazado, parcial de estadísticas y parcial publicitario; retirada durante hash; doble llamada para mismo intento: PASS. Flujo de envío correcto con listener ausente, excepción, promesa colgada y normal: PASS; respuesta fallida no mide ni redirige y permite reintentar: PASS; doble envío: una petición. PHP y JS syntax: PASS. Pruebas con dobles locales, sin correo real ni tráfico publicitario. No se ha verificado recepción SMTP ni contenedor publicado.
+
+GTM: se conserva contact_form_success en gracias sin modificaciones. Elegir un solo origen para cada conversión (submit_form o contact_form_success), retirar el activador alternativo de la misma etiqueta y comprobar también importaciones GA4/Ads. No activar ambas como dos leads. lead_id nuevo no es el submission_id de gracias y no deduplica automáticamente entre ambos eventos. BlackBeast debe comprobar destinos y consentimiento en Preview antes de publicar.
+No se han desplegado cambios ni publicado GTM. archive intacto.

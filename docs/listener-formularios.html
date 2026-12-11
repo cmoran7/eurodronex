@@ -1,0 +1,329 @@
+<script>
+/* Medición básica · Listener de formularios
+   Va en la web, antes del cierre de body, nunca en GTM. WordPress: Code Snippets, snippet «{MARCA} - Listeners dataLayer»
+   (Anexo B: wp_footer); otras webs: pie de la plantilla o integración de scripts del CMS.
+   Plugins: Contact Form 7, Elementor Forms, Gravity Forms, WPForms, Fluent Forms y HubSpot.
+   Eventos: submit_form (con form_{campo} de las opciones), start_form y step_form (pasos de formularios de lead).
+   LinkedIn: si la Insight Tag está cargada y no hay consentimiento publicitario denegado, le pasa el email con
+   lintrk('setUserData') (sin hashear: la Insight Tag lo hashea en el navegador). El email nunca va al dataLayer.
+   Formularios no soportados: la solución a medida llama a window.neoFormSuccess(clave, elemento, campos)
+   y, en formularios de varios pasos, a window.neoFormStep(clave, paso, elemento). Nunca mensaje de éxito ni URL de gracias. */
+(function () {
+  if (window.__neoForms) { return; }
+  window.__neoForms = true;
+  window.dataLayer = window.dataLayer || [];
+
+  /* ===== CONFIGURACIÓN DEL CLIENTE ===== */
+  // Un formulario por línea. Clave: «plugin:id» (ver apartado 5.3). Estas dos líneas son ejemplos.
+  // options: campos de opciones (desplegable, botones de opción, casillas) → parámetro form_{característica}.
+  //   Clave: atributo name del campo. Nunca campos de texto libre ni datos personales.
+  // lead: true solo si un download o configurator cuenta como lead en este cliente.
+  var FORMS = {
+    // Formulario propio de la web (fetch a /services/contact_process.php). La clave sale del input oculto form_id="contacto".
+    'elementor:contacto': { form_id: 'form_contact', form_type: 'contact', form_name: 'Contact form',
+      options: { 'tipoCliente': 'form_client_type', 'tipoServicio': 'form_service', 'tipoEdificio': 'form_building_type' } }
+  };
+  var COUNTRY_CODE = '34';   // prefijo por defecto para teléfonos sin prefijo
+  var START_FORM = true;     // start_form (por defecto, sí)
+  var LINKEDIN_EMAIL = true; // email a la Insight Tag de LinkedIn (solo actúa si la Insight Tag está cargada)
+  /* ===================================== */
+
+  var STORE = 'neo_form_values';
+  var LEAD_TYPES = ['contact', 'quote', 'callback', 'booking', 'event_registration'];
+
+  function isLead(key) {
+    var cfg = FORMS[key];
+    if (!cfg) { return true; }  // no está en la tabla: sale como contact
+    return cfg.lead === true || LEAD_TYPES.indexOf(cfg.form_type) > -1;
+  }
+
+  // Valor de opción: minúsculas, sin tildes, palabras unidas con guiones
+  function slug(v) {
+    var t = String(v || '').toLowerCase().trim();
+    if (t.normalize) { t = t.normalize('NFD').replace(/[\u0300-\u036f]/g, ''); }
+    return t.replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+  }
+
+  function optionParams(key, fields) {
+    var cfg = FORMS[key], out = {}, n, i;
+    if (!cfg || !cfg.options) { return out; }
+    for (n in cfg.options) {
+      if (!cfg.options.hasOwnProperty(n)) { continue; }
+      var vals = [];
+      for (i = 0; i < fields.length; i++) {
+        var f = fields[i], name = String(f.name || '').replace(/\[\]$/, '');
+        if (name !== n) { continue; }
+        if (/^(text|email|tel|textarea|password|number|hidden|url|date)$/.test(f.type)) { continue; }  // solo opciones
+        if ((f.type === 'radio' || f.type === 'checkbox') && !f.checked) { continue; }
+        var v = slug(f.value);
+        if (v && vals.indexOf(v) < 0) { vals.push(v); }
+      }
+      if (vals.length) { out[cfg.options[n]] = vals.join(',').slice(0, 100); }
+    }
+    return out;
+  }
+
+  function formKey(form) {
+    if (!form || !form.getAttribute) { return null; }
+    var m, w;
+    w = form.closest('.wpcf7');
+    if (w && (m = /wpcf7-f(\d+)/.exec(w.id || ''))) { return 'cf7:' + m[1]; }
+    if (form.classList.contains('elementor-form')) {
+      var hid = form.querySelector('input[name="form_id"]');
+      if (hid && hid.value) { return 'elementor:' + hid.value; }
+    }
+    if ((m = /^gform_(\d+)$/.exec(form.id || ''))) { return 'gravity:' + m[1]; }
+    if (form.classList.contains('wpforms-form') && form.getAttribute('data-formid')) { return 'wpforms:' + form.getAttribute('data-formid'); }
+    if (form.getAttribute('data-form_id') && /fluent/i.test(form.className + ' ' + form.id)) { return 'fluent:' + form.getAttribute('data-form_id'); }
+    return null;
+  }
+
+  function sectionOf(el) {
+    if (!el || !el.closest) { return undefined; }
+    if (el.closest('[role="dialog"], .elementor-popup-modal, .pum-container, .modal')) { return 'modal'; }
+    if (el.closest('footer')) { return 'footer'; }
+    if (el.closest('aside, .sidebar, .widget-area')) { return 'sidebar'; }
+    if (el.closest('header')) { return 'menu'; }
+    return 'body';
+  }
+
+  function meta(key, el) {
+    var cfg = FORMS[key];
+    var parts = (key || '').split(':');
+    var out = cfg ? { form_id: cfg.form_id, form_type: cfg.form_type, form_name: cfg.form_name }
+                  : { form_id: 'form_' + parts[0] + '_' + String(parts[1] || '').toLowerCase().replace(/[^a-z0-9]+/g, '_'), form_type: 'contact' };
+    var s = sectionOf(el);
+    if (s) { out.form_section = s; }
+    return out;
+  }
+
+  function clean(obj) {
+    var o = {}, k;
+    for (k in obj) { if (obj.hasOwnProperty(k) && obj[k] !== undefined && obj[k] !== null && obj[k] !== '') { o[k] = obj[k]; } }
+    return o;
+  }
+
+  function push(event, key, el, extra) {
+    var ev = clean(meta(key, el));
+    ev.event = event;
+    var k;
+    for (k in (extra || {})) { if (extra.hasOwnProperty(k) && extra[k]) { ev[k] = extra[k]; } }
+    window.dataLayer.push(ev);
+  }
+
+  /* --- Datos de usuario --- */
+  function readFields(form) {
+    var out = [], els = form.querySelectorAll('input, select, textarea'), i;
+    for (i = 0; i < els.length; i++) {
+      var e = els[i];
+      var t = (e.type || '').toLowerCase();
+      if (/^(password|file|submit|button)$/.test(t)) { continue; }
+      if (e.tagName === 'TEXTAREA') { t = 'textarea'; }
+      out.push({ name: e.name || e.id || '', type: t, value: e.value || '', checked: !!e.checked });
+    }
+    return out;
+  }
+
+  function normPhone(v) {
+    var d = String(v || '').replace(/[^\d+]/g, '');
+    if (d.indexOf('00') === 0) { d = '+' + d.slice(2); }
+    if (d.charAt(0) !== '+') { d = d.length <= 10 ? '+' + COUNTRY_CODE + d : '+' + d; }
+    return d.length >= 8 ? d : '';
+  }
+
+  // Nombre y apellidos: minúsculas, sin espacios al inicio ni al final y sin signos de puntuación
+  function normName(v) {
+    return String(v || '').toLowerCase().replace(/[.,;:!?¡¿'"`´()\[\]{}\-_\/\\&@#*+=<>|~^%$]/g, '').trim();
+  }
+
+  function userData(fields) {
+    var u = {}, i;
+    for (i = 0; i < fields.length; i++) {
+      var f = fields[i], n = (f.name || '').toLowerCase(), v = String(f.value || '').trim();
+      if (!v || f.type === 'radio' || f.type === 'checkbox' || /^select/.test(f.type || '')) { continue; }
+      if (!u.email && (f.type === 'email' || /e-?mail|correo/.test(n)) && v.indexOf('@') > 0) { u.email = v.toLowerCase(); continue; }
+      if (!u.phone && (f.type === 'tel' || /phone|tel[eé]fono|(^|[-_\[\s])tel([-_\]\s]|$)|movil|m[oó]vil|mobile/.test(n))) { var p = normPhone(v); if (p) { u.phone = p; } continue; }
+      if (!u.lastname && /apellido|last.?name|surname/.test(n)) { u.lastname = normName(v); continue; }
+      if (!u.name && /(^|[-_\[\s])(name|nombre|first.?name|fname)([-_\]\s]|$)|^your-name$/.test(n)) { u.name = normName(v); continue; }
+      if (!u.postal && /postal|zip|^cp$|c[oó]digo.?postal/.test(n)) { u.postal = v.replace(/\s+/g, '').toLowerCase(); }
+    }
+    return u;
+  }
+
+  function sha256(str) {
+    if (!str || !window.crypto || !window.crypto.subtle || !window.TextEncoder) { return Promise.resolve(undefined); }
+    return window.crypto.subtle.digest('SHA-256', new TextEncoder().encode(str)).then(function (buf) {
+      var a = new Uint8Array(buf), h = '', i;
+      for (i = 0; i < a.length; i++) { h += ('0' + a[i].toString(16)).slice(-2); }
+      return h;
+    });
+  }
+
+  function uuid() {
+    var c = window.crypto;
+    if (c && c.randomUUID) { return c.randomUUID(); }
+    if (c && c.getRandomValues) {
+      var b = c.getRandomValues(new Uint8Array(16)), h = '', i;
+      b[6] = (b[6] & 0x0f) | 0x40; b[8] = (b[8] & 0x3f) | 0x80;
+      for (i = 0; i < 16; i++) { h += ('0' + b[i].toString(16)).slice(-2); }
+      return h.slice(0, 8) + '-' + h.slice(8, 12) + '-' + h.slice(12, 16) + '-' + h.slice(16, 20) + '-' + h.slice(20);
+    }
+    return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function (c) {
+      var r = Math.random() * 16 | 0; return (c === 'x' ? r : (r & 0x3 | 0x8)).toString(16);
+    });
+  }
+
+  /* --- Guardar valores al enviar (sirven aunque el plugin vacíe el formulario o recargue la página) --- */
+  function save(key, fields) {
+    try { var all = JSON.parse(sessionStorage.getItem(STORE) || '{}'); all[key] = fields; sessionStorage.setItem(STORE, JSON.stringify(all)); } catch (e) {}
+  }
+  function load(key) {
+    try { var all = JSON.parse(sessionStorage.getItem(STORE) || '{}'); var f = all[key]; delete all[key]; sessionStorage.setItem(STORE, JSON.stringify(all)); return f || []; } catch (e) { return []; }
+  }
+  document.addEventListener('submit', function (e) {
+    var key = formKey(e.target);
+    if (key) { save(key, readFields(e.target)); }
+  }, true);
+
+  /* --- LinkedIn: email a la Insight Tag --- */
+  // Último estado de ad_storage en los comandos de consentimiento del dataLayer (gtag).
+  // true / false, o undefined si la herramienta de cookies no los deja en el dataLayer.
+  function adsConsent() {
+    var dl = window.dataLayer || [], i, c;
+    for (i = dl.length - 1; i >= 0; i--) {
+      c = dl[i];
+      if (c && c[0] === 'consent' && c[2] && c[2].ad_storage) { return c[2].ad_storage === 'granted'; }
+    }
+    return undefined;
+  }
+  function linkedinEmail(email) {
+    if (!LINKEDIN_EMAIL || !email || typeof window.lintrk !== 'function') { return; }  // sin Insight Tag no hay consentimiento
+    if (adsConsent() === false) { return; }
+    try { window.lintrk('setUserData', { email: email }); } catch (e) {}
+  }
+
+  /* --- submit_form --- */
+  var last = {};
+  function success(key, el, fields) {
+    if (!key) { return; }
+    var now = Date.now();
+    if (last[key] && now - last[key] < 3000) { return; }
+    last[key] = now;
+    // Si no se guardó nada al enviar (Elementor con reCAPTCHA v3 envía sin lanzar el evento submit),
+    // se leen los campos del propio formulario, que aún conserva los valores al llegar la confirmación.
+    var stored = load(key), all = stored.length ? stored : (fields || []);
+    if (!all.length && el && el.tagName === 'FORM') { all = readFields(el); }
+    var u = userData(all), opts = optionParams(key, all);
+    linkedinEmail(u.email);  // antes del push, para que la conversión de LinkedIn ya lo tenga
+    Promise.all([
+      sha256(u.email), sha256(u.phone), sha256(u.phone ? u.phone.replace('+', '') : ''),
+      sha256(u.name), sha256(u.lastname), sha256(u.postal)
+    ]).then(function (h) {
+      var extra = {
+        lead_id: uuid(),
+        hashed_email: h[0], hashed_phone: h[1], hashed_phone_meta: h[2],
+        hashed_name: h[3], hashed_lastname: h[4], hashed_postal_code: h[5]
+      }, k;
+      for (k in opts) { if (opts.hasOwnProperty(k)) { extra[k] = opts[k]; } }
+      push('submit_form', key, el, extra);
+    });
+  }
+  window.neoFormSuccess = success;
+
+  /* --- step_form: pasos intermedios, solo en formularios de lead --- */
+  var steps = {};
+  function step(key, n, el) {
+    n = parseInt(n, 10);
+    if (!key || !n || !isLead(key)) { return; }
+    steps[key] = steps[key] || {};
+    if (steps[key][n]) { return; }  // cada paso, una vez por carga de página
+    steps[key][n] = true;
+    var ev = clean(meta(key, el));
+    ev.event = 'step_form';
+    ev.form_step = n;
+    window.dataLayer.push(ev);
+  }
+  window.neoFormStep = step;
+
+  // Contact Form 7
+  document.addEventListener('wpcf7mailsent', function (e) {
+    var d = e.detail || {}, fields = [], i;
+    for (i = 0; i < (d.inputs || []).length; i++) { fields.push({ name: d.inputs[i].name, type: '', value: d.inputs[i].value }); }
+    success('cf7:' + d.contactFormId, e.target, fields);
+  });
+
+  // Plugins que emiten eventos de jQuery. jQuery puede llegar tarde (optimizaciones que lo retrasan hasta
+  // el evento load o la primera interacción): se espera hasta que exista, como mucho 30 s.
+  function withJQ(fn) {
+    if (window.jQuery) { fn(window.jQuery); return; }
+    var tries = 0, timer = setInterval(function () {
+      if (window.jQuery) { clearInterval(timer); fn(window.jQuery); }
+      else if (++tries >= 120) { clearInterval(timer); }
+    }, 250);
+  }
+  withJQ(function ($) {
+    $(document).on('submit_success', function (e) {                       // Elementor Forms
+      var form = e.target && e.target.closest ? e.target.closest('form') : null;
+      success(formKey(form), form);
+    });
+    $(document).on('gform_confirmation_loaded', function (e, formId) {    // Gravity Forms (AJAX)
+      success('gravity:' + formId, document.getElementById('gform_confirmation_wrapper_' + formId));
+    });
+    $(document).on('wpformsAjaxSubmitSuccess', function (e) {             // WPForms (AJAX)
+      success(formKey(e.target), e.target);
+    });
+    $(document).on('fluentform_submission_success', function (e) {       // Fluent Forms
+      var form = e.target && e.target.closest ? e.target.closest('form') : e.target;
+      success(formKey(form), form);
+    });
+    // Pasos: Gravity Forms (página nueva = paso anterior completado) y WPForms (saltos de página)
+    var gfPage = {};
+    $(document).on('gform_page_loaded', function (e, formId, currentPage) {
+      var prev = gfPage[formId] || 1;
+      if (currentPage > prev) { step('gravity:' + formId, currentPage - 1, document.getElementById('gform_' + formId)); }
+      gfPage[formId] = currentPage;
+    });
+    $(document).on('wpformsPageChange', function (e, page, $form, action) {
+      if (action === 'next' && $form && $form[0]) { step(formKey($form[0]), page - 1, $form[0]); }
+    });
+  });
+
+  // HubSpot (embed clásico y embed v4)
+  window.addEventListener('message', function (e) {
+    var d = e.data;
+    if (d && d.type === 'hsFormCallback' && d.eventName === 'onFormSubmitted') {
+      var src = d.data || [], fields = [], i, n;
+      if (src.submissionValues) {
+        for (n in src.submissionValues) { if (src.submissionValues.hasOwnProperty(n)) { fields.push({ name: n, type: '', value: src.submissionValues[n] }); } }
+      } else {
+        for (i = 0; i < src.length; i++) { fields.push({ name: src[i].name, type: '', value: src[i].value }); }
+      }
+      success('hubspot:' + d.id, null, fields);
+    }
+  });
+  document.addEventListener('hs-form-event:on-submission:success', function (e) {
+    var id = e.detail && (e.detail.formId || e.detail.formGuid);
+    if (id) { success('hubspot:' + id, e.target && e.target.nodeType === 1 ? e.target : null); }
+  });
+
+  /* --- Al cargar la página: confirmaciones con recarga --- */
+  function onReady() {
+    var c, m, i;
+    // Gravity Forms y WPForms sin AJAX muestran la confirmación tras recargar
+    c = document.querySelector('[id^="gform_confirmation_message_"]');
+    if (c && (m = /gform_confirmation_message_(\d+)/.exec(c.id))) { success('gravity:' + m[1], c); }
+    c = document.querySelector('[id^="wpforms-confirmation-"]');
+    if (c && (m = /wpforms-confirmation-(\d+)/.exec(c.id))) { success('wpforms:' + m[1], c); }
+
+    // start_form
+    var started = {};
+    if (START_FORM) {
+      document.addEventListener('focusin', function (e) {
+        var form = e.target && e.target.closest ? e.target.closest('form') : null, key = formKey(form);
+        if (key && !started[key]) { started[key] = true; push('start_form', key, form); }
+      });
+    }
+  }
+  if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', onReady); } else { onReady(); }
+})();
+</script>

@@ -20,6 +20,7 @@
 					enctype="multipart/form-data"
 					data-contact-form=""
 				>
+<input type="hidden" name="form_id" value="contacto" />
 					<input type="hidden" name="csrf" value="<?= e(csrf_token()) ?>" />
 					<input
 						type="text"

@@ -11,6 +11,8 @@ function saveConsent(value) {
     try { localStorage.setItem('edx_original_consent', JSON.stringify({value, categories, date:Date.now()})); } catch {}
     if (typeof window.gtag === 'function' && typeof window.edxGoogleConsent === 'function') {
         window.gtag('consent', 'update', window.edxGoogleConsent(categories));
+        window.dispatchEvent(new Event('edx-consent-changed'));
+        window.dataLayer.push({ event: 'consent_update' });
     }
     banner.hidden = true;
 }
@@ -128,6 +130,9 @@ function contactRecaptchaToken() {
 document.querySelectorAll('[data-contact-form]').forEach(form => {
     form.addEventListener('submit', async event => {
         event.preventDefault();
+        if (form.dataset.submitting === 'true') return;
+        form.dataset.submitting = 'true';
+        let redirectPending = false;
         const button = form.querySelector('[type=submit]');
         const status = form.querySelector('.form-status');
         button.disabled = true;
@@ -140,11 +145,26 @@ document.querySelectorAll('[data-contact-form]').forEach(form => {
             const result = await response.json();
             status.textContent = result.message;
             if (response.ok && result.ok === true && result.redirect === '/gracias/') {
+                redirectPending = true;
+                // Measurement has a hard deadline; it never controls delivery or navigation.
+                const deadline = new Promise(resolve => setTimeout(resolve, 1000));
+                let measurement;
+                try {
+                    measurement = typeof window.neoFormSuccess === 'function'
+                        ? window.neoFormSuccess('elementor:contacto', form, {}) : undefined;
+                } catch (_) {}
+                await Promise.race([Promise.resolve(measurement).catch(() => {}), deadline]);
+                await deadline;
                 form.reset();
                 window.location.assign('/gracias/');
             }
         } catch {
             status.textContent = 'No se ha podido confirmar el envío. Contacte con contacto@eurodronex.com o el 611 623 480.';
-        } finally { button.disabled = false; }
+        } finally {
+            if (!redirectPending) {
+                button.disabled = false;
+                delete form.dataset.submitting;
+            }
+        }
     });
 });

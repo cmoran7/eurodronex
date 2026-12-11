@@ -28,9 +28,11 @@
             var saved = JSON.parse(localStorage.getItem('edx_original_consent'));
             if (saved && saved.categories) categories = saved.categories;
         } catch (error) {}
-        gtag('consent', 'default', window.edxGoogleConsent(categories));
+        gtag('consent', 'default', Object.assign(window.edxGoogleConsent(categories), { wait_for_update: 500 }));
+        gtag('set', 'ads_data_redaction', true);
     })();
 </script>
+<?php include_once __DIR__ . '/blackbeast/dev-page-view.html'; ?>
 <!-- Google Tag Manager -->
 <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
 new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],

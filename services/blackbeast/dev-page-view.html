@@ -1,0 +1,28 @@
+<script>
+/* Medición básica · dev_page_view genérico (webs sin WordPress)
+   Va en la web, en el <head> y antes del fragmento de GTM, nunca en GTM (Shopify: theme.liquid; otros CMS: código
+   personalizado del <head>; webs a medida: plantilla). */
+(function () {
+  if (window.NEO_SHOPIFY_PIXEL) { return; }  // checkout de Shopify: la vista de página la envía el custom pixel
+  window.dataLayer = window.dataLayer || [];
+  var keep = ['utm_source','utm_medium','utm_campaign','utm_term','utm_content','utm_id','gclid','gbraid','wbraid','fbclid','fbraid','msclkid','ttclid','li_fat_id','twclid','rdt_cid','epik','oppref','gad_source','gad_campaignid','gclsrc','dclid','srsltid','utm_source_platform','utm_creative_format','utm_marketing_tactic'];
+  var utm = ['utm_source','utm_medium','utm_campaign','utm_term','utm_content'];
+  var loc = window.location, qs = new URLSearchParams(loc.search), kept = [], ev = { event: 'dev_page_view' }, i;
+  for (i = 0; i < keep.length; i++) {
+    var v = qs.get(keep[i]);
+    if (v) {
+      kept.push(encodeURIComponent(keep[i]) + '=' + encodeURIComponent(v));
+      if (utm.indexOf(keep[i]) > -1) { ev[keep[i]] = v.trim().toLowerCase(); }
+    }
+  }
+  ev.page_path = loc.pathname;
+  ev.page_url = loc.origin + loc.pathname + (kept.length ? '?' + kept.join('&') : '');
+  if (document.title) { ev.page_title = document.title; }
+  var lang = (document.documentElement.getAttribute('lang') || '').slice(0, 2).toLowerCase();
+  if (lang) { ev.page_language = lang; }
+  var segs = loc.pathname.split('/').filter(function (s) { return s; });
+  if (lang && segs[0] === lang) { segs.shift(); }
+  if (segs.length === 0) { ev.page_type = 'home'; }
+  window.dataLayer.push(ev);
+})();
+</script>

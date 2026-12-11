@@ -1,0 +1,158 @@
+<script>
+/* Medición básica · Listener de clics
+   Va en la web, antes del cierre de body, nunca en GTM. WordPress: Code Snippets, snippet «{MARCA} - Listeners dataLayer»
+   (Anexo C: wp_footer); otras webs: pie de la plantilla o integración de scripts del CMS.
+   - CTAs marcados con data-track (y data-section, data-label): select_content, o select_content_menu /
+     select_content_footer si el CTA está en el menú o el footer.
+   - Teléfono, email y WhatsApp sin marcar: select_content, con click_section según dónde estén. */
+(function () {
+  if (window.__neoClicks) { return; }
+  window.__neoClicks = true;
+  window.dataLayer = window.dataLayer || [];
+
+  /* ===== CONFIGURACIÓN DEL CLIENTE ===== */
+  var COUNTRY_CODE = '34';          // prefijo por defecto para teléfonos sin prefijo
+  var OWN_DOMAINS = [];             // otros dominios del cliente, p. ej. ['tienda.ejemplo.com']; el dominio actual se incluye solo
+  var OUTBOUND = false;             // opcional: enlaces salientes y redes sociales (por defecto, no)
+  var DOWNLOADS = false;            // opcional: descargas (por defecto, no; sí si la descarga es el lead)
+  /* ===================================== */
+
+  var SOCIAL = { 'facebook.com': 'Facebook', 'instagram.com': 'Instagram', 'linkedin.com': 'LinkedIn', 'x.com': 'X',
+    'twitter.com': 'X', 'tiktok.com': 'TikTok', 'youtube.com': 'YouTube', 'youtu.be': 'YouTube', 'pinterest.com': 'Pinterest' };
+  var KEEP = ['utm_source','utm_medium','utm_campaign','utm_term','utm_content','utm_id','gclid','gbraid','wbraid','fbclid','fbraid','msclkid','ttclid','li_fat_id','twclid','rdt_cid','epik','oppref','gad_source','gad_campaignid','gclsrc','dclid','srsltid','utm_source_platform','utm_creative_format','utm_marketing_tactic'];
+
+  function phone(v) {
+    var d = String(v || '').replace(/[^\d+]/g, '');
+    if (d.indexOf('00') === 0) { d = '+' + d.slice(2); }
+    if (d && d.charAt(0) !== '+') { d = d.length <= 10 ? '+' + COUNTRY_CODE + d : '+' + d; }
+    return d;
+  }
+  function own(host) {
+    var h = host.replace(/^www\./, ''), cur = location.hostname.replace(/^www\./, ''), i;
+    if (h === cur) { return true; }
+    for (i = 0; i < OWN_DOMAINS.length; i++) { var o = OWN_DOMAINS[i].replace(/^www\./, ''); if (h === o || h.slice(-(o.length + 1)) === '.' + o) { return true; } }
+    return false;
+  }
+  function social(host) {
+    var h = host.replace(/^(www|m|l|es)\./, ''), k;
+    for (k in SOCIAL) { if (SOCIAL.hasOwnProperty(k) && (h === k || h.slice(-(k.length + 1)) === '.' + k)) { return SOCIAL[k]; } }
+    return null;
+  }
+  function share(u, host) {
+    var h = host.replace(/^(www|m|es)\./, ''), p = u.pathname;
+    if (/^(wa\.me|api\.whatsapp\.com|web\.whatsapp\.com)$/.test(h) || u.protocol === 'whatsapp:') {
+      return u.searchParams.get('text') && !p.replace(/\D/g, '') && !u.searchParams.get('phone') ? 'WhatsApp' : null;
+    }
+    if (/^(t\.me|telegram\.me)$/.test(h) && /^\/share/.test(p)) { return 'Telegram'; }
+    if (/^\/(sharer|share|dialog\/share|intent\/(tweet|post)|sharing\/share-offsite|shareArticle|pin\/create|submit)/i.test(p)) {
+      return social(host) || (h === 'reddit.com' ? 'Reddit' : null);
+    }
+    return null;
+  }
+  /* Enlace a un mapa para llegar (Google Maps, Apple Maps, Waze): siempre se mide, como teléfono y email */
+  function maps(u, host) {
+    var p = u.pathname;
+    if (/^maps\.google\.[a-z.]+$/.test(host) || host === 'maps.app.goo.gl' || host === 'maps.apple.com' || /(^|\.)waze\.com$/.test(host)) { return true; }
+    if (host === 'goo.gl' && /^\/maps/.test(p)) { return true; }
+    return /^google\.[a-z.]+$/.test(host) && /^\/maps/.test(p);
+  }
+  function cleanUrl(u) {
+    var kept = [], i;
+    for (i = 0; i < KEEP.length; i++) { var v = u.searchParams.get(KEEP[i]); if (v) { kept.push(KEEP[i] + '=' + encodeURIComponent(v)); } }
+    return u.origin + u.pathname + (kept.length ? '?' + kept.join('&') : '');
+  }
+  function sectionOf(a) {
+    if (a.closest('[role="dialog"], .elementor-popup-modal, .pum-container, .modal')) { return 'modal'; }
+    if (a.closest('footer')) { return 'footer'; }
+    if (a.closest('header, nav, [role="navigation"]')) { return 'menu'; }
+    if (a.closest('aside, .sidebar, .widget-area')) { return 'sidebar'; }
+    return 'body';
+  }
+
+  function textOf(el) {
+    return (el.innerText || el.getAttribute('aria-label') || el.getAttribute('title') || '').replace(/\s+/g, ' ').trim().slice(0, 100);
+  }
+
+  /* Todas las claves de clic en cada push: las que no aplican van como undefined para que el dataLayer
+     no conserve las del clic anterior (click_url o click_text de otro enlace) */
+  var CLICK_KEYS = ['click_track', 'click_label', 'click_section', 'click_text', 'click_url', 'contact_value'];
+  function send(ev) {
+    for (var i = 0; i < CLICK_KEYS.length; i++) { if (!ev.hasOwnProperty(CLICK_KEYS[i])) { ev[CLICK_KEYS[i]] = undefined; } }
+    window.dataLayer.push(ev);
+  }
+
+  /* CTA marcado: data-track en el elemento pulsado o en un antecesor */
+  function marked(t) {
+    var el = t.closest('[data-track]');
+    if (!el) { return null; }
+    var ev = { click_track: el.getAttribute('data-track') }, sec = el.closest('[data-section]'), place = sectionOf(el), u;
+    var label = el.getAttribute('data-label'), text = textOf(el), href = el.getAttribute('href') || '';
+    if (label) { ev.click_label = label; }
+    ev.click_section = sec ? sec.getAttribute('data-section') : place;
+    if (text) { ev.click_text = text; }
+    if (/^tel:/i.test(href)) { ev.contact_value = phone(decodeURIComponent(href.slice(4))); }
+    else if (/^mailto:/i.test(href)) { ev.contact_value = decodeURIComponent(href.slice(7).split('?')[0]).trim().toLowerCase(); }
+    else if (href && el.href) { try { u = new URL(el.href, location.href); if (/^https?:$/.test(u.protocol)) { ev.click_url = cleanUrl(u); } } catch (err) {} }
+    ev.event = place === 'footer' ? 'select_content_footer' : (place === 'menu' ? 'select_content_menu' : 'select_content');
+    return ev;
+  }
+
+  document.addEventListener('click', function (e) {
+    if (!e.target || !e.target.closest) { return; }
+    var m = marked(e.target);
+    if (m) { send(m); return; }
+    var a = e.target.closest('a[href]');
+    if (!a) { return; }
+    var href = a.getAttribute('href') || '';
+    var text = textOf(a);
+    var ev = {}, u, host, net;
+
+    if (/^tel:/i.test(href)) {
+      ev.click_track = 'cta-phone';
+      ev.contact_value = phone(decodeURIComponent(href.slice(4)));
+      ev.click_label = 'Phone - ' + ev.contact_value;
+    } else if (/^mailto:/i.test(href)) {
+      ev.click_track = 'cta-email';
+      ev.contact_value = decodeURIComponent(href.slice(7).split('?')[0]).trim().toLowerCase();
+      ev.click_label = 'Email - ' + ev.contact_value;
+    } else {
+      try { u = new URL(a.href, location.href); } catch (err) { return; }
+      if (!/^https?:$/.test(u.protocol) && !/^whatsapp:$/.test(u.protocol)) { return; }
+      host = u.hostname.replace(/^www\./, '');
+      if ((net = share(u, host))) {
+        if (!OUTBOUND) { return; }  // compartir en una red no es un contacto: sin OUTBOUND no se envía
+        ev.click_track = 'social-share';
+        ev.click_label = 'Share - ' + net;
+      } else if (u.protocol === 'whatsapp:' || /^(wa\.me|api\.whatsapp\.com|web\.whatsapp\.com)$/.test(host)) {
+        var num = host === 'wa.me' ? u.pathname.replace(/\D/g, '') : (u.searchParams.get('phone') || '');
+        ev.click_track = 'cta-whatsapp';
+        if (num) { ev.contact_value = phone(num.charAt(0) === '+' ? num : '+' + num); }
+        ev.click_label = 'WhatsApp - ' + (text || ev.contact_value || 'WhatsApp');
+      } else if (maps(u, host)) {
+        ev.click_track = 'cta-directions';
+        ev.click_label = 'Directions - ' + (text || host);
+        ev.click_url = cleanUrl(u);
+      } else if (DOWNLOADS && /\.(pdf|docx?|xlsx?|pptx?|zip|rar|csv|txt|epub)$/i.test(u.pathname)) {
+        ev.click_track = 'cta-download';
+        ev.click_label = 'Download - ' + decodeURIComponent(u.pathname.split('/').pop());
+        ev.click_url = cleanUrl(u);
+      } else if (OUTBOUND && !own(host) && (net = social(host))) {
+        ev.click_track = 'social-icon';
+        ev.click_label = 'Social - ' + net;
+        ev.click_url = cleanUrl(u);
+      } else if (OUTBOUND && !own(host)) {
+        ev.click_track = 'link-outbound';
+        ev.click_label = 'Link - ' + host;
+        ev.click_url = cleanUrl(u);
+      } else {
+        return;
+      }
+    }
+
+    ev.event = 'select_content';
+    ev.click_section = sectionOf(a);
+    if (text) { ev.click_text = text; }
+    send(ev);
+  }, true);
+})();
+</script>

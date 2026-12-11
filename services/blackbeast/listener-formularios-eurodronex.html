@@ -1,0 +1,85 @@
+<script>
+/* EuroDroneX adaptation. Original reference: docs/listener-formularios.html. */
+(function () {
+    if (window.__neoForms) return;
+    window.__neoForms = true;
+    const started = new WeakSet(), completed = new WeakMap();
+    let revision = 0;
+    window.addEventListener('edx-consent-changed', () => { revision++; });
+    // Remove legacy persistence without ever reading its contents.
+    try { sessionStorage.removeItem('neo_form_values'); } catch (_) {}
+    function consent() {
+        const state = {};
+        for (const item of (window.dataLayer || [])) {
+            if (item && item[0] === 'consent' && item[2]) Object.assign(state, item[2]);
+        }
+        return state;
+    }
+    function analytics() { return consent().analytics_storage === 'granted'; }
+    function ads() {
+        const c = consent();
+        return c.ad_storage === 'granted' && c.ad_user_data === 'granted' && c.ad_personalization === 'granted';
+    }
+    function metadata(form) {
+        return {form_id:'form_contact', form_type:'contact', form_name:'Contact form',
+            form_section:form.closest('footer') ? 'footer' : 'body'};
+    }
+    function push(event, form, extra) {
+        if (!analytics()) return;
+        window.dataLayer = window.dataLayer || [];
+        window.dataLayer.push(Object.assign({event}, metadata(form), {
+            hashed_email:undefined, hashed_phone:undefined, hashed_phone_meta:undefined,
+            hashed_name:undefined, hashed_lastname:undefined, hashed_postal_code:undefined
+        }, extra));
+    }
+    document.addEventListener('focusin', e => {
+        const form = e.target.closest && e.target.closest('[data-contact-form]');
+        if (!form || started.has(form) || !analytics()) return;
+        try { push('start_form', form); started.add(form); } catch (_) {}
+    });
+    const options = {tipoCliente:'form_client_type', tipoServicio:'form_service', tipoEdificio:'form_building_type'};
+    function slug(v) { return v.toLowerCase().trim().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,100); }
+    async function hash(value) {
+        if (!value || !window.crypto || !window.crypto.subtle) return undefined;
+        const bytes = await window.crypto.subtle.digest('SHA-256', new TextEncoder().encode(value));
+        return Array.from(new Uint8Array(bytes), x => x.toString(16).padStart(2,'0')).join('');
+    }
+    window.neoFormSuccess = function (key, form, attempt) {
+        if (!form || !form.matches('[data-contact-form]')) return Promise.resolve();
+        attempt = attempt || form;
+        const previous = completed.get(form);
+        if (previous && previous.attempt === attempt) return previous.promise;
+        const promise = (async () => {
+            if (!analytics()) return;
+            const initialRevision = revision;
+            const extra = {};
+            for (const name in options) {
+                const field = form.querySelector('select[name="' + name + '"]');
+                if (field && field.value) extra[options[name]] = slug(field.value);
+            }
+            // Only email and phone are needed for enhanced matching. No name, free text or tokens.
+            if (ads()) {
+                let email = (form.querySelector('[name="email"]')?.value || '').trim().toLowerCase();
+                let phone = (form.querySelector('[name="telefono"]')?.value || '').replace(/[^\d+]/g,'');
+                if (phone.startsWith('00')) phone = '+' + phone.slice(2);
+                if (phone && !phone.startsWith('+')) phone = '+' + (phone.length <= 10 ? '34' : '') + phone;
+                if (phone.length < 8) phone = '';
+                let timer;
+                const hashes = await Promise.race([
+                    Promise.all([hash(email), hash(phone), hash(phone.replace(/^\+/,''))]).catch(() => null),
+                    new Promise(resolve => { timer = setTimeout(() => resolve(null), 700); })
+                ]);
+                clearTimeout(timer); email = ''; phone = '';
+                if (hashes && revision === initialRevision && ads()) {
+                    [extra.hashed_email, extra.hashed_phone, extra.hashed_phone_meta] = hashes;
+                }
+            }
+            if (revision !== initialRevision || !analytics()) return;
+            extra.lead_id = window.crypto.randomUUID();
+            push('submit_form', form, extra);
+        })().catch(() => {});
+        completed.set(form, {attempt, promise});
+        return promise;
+    };
+})();
+</script>
