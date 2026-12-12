@@ -24,7 +24,7 @@
     </section>
     <section class="audiences-profile" aria-labelledby="seccion-3">
         <div class="audiences-profile-heading"><span class="audiences-number">03</span><h2 id="seccion-3">Medios auxiliares</h2></div>
-        <div class="audiences-profile-copy"><h3>Valorar el acceso antes de asumir su coste</h3><p>La captura aérea puede evitar el montaje de andamios o plataformas para determinadas comprobaciones visuales. El ahorro depende del acceso, la superficie, los permisos y el alcance de la inspección.</p><p>Cuando sea necesario tocar materiales, realizar catas o comprobar daños ocultos, la inspección aérea se complementará con otros medios. La propuesta debe distinguir qué puede comprobarse con el dron y qué requiere una revisión adicional.</p></div>
+        <div class="audiences-profile-copy"><h3>Valorar el acceso antes de asumir su coste</h3><p>La captura aérea puede evitar el montaje de andamios o plataformas para determinadas comprobaciones visuales. Para <a class="edx-context-link" href="/como-inspeccionar-un-edificio-sin-andamios-en-2026/">comparar presupuestos de inspección</a>, solicite que se detallen las zonas incluidas, el informe y los costes de acceso.</p><p>Cuando sea necesario tocar materiales, realizar catas o comprobar daños ocultos, la inspección aérea se complementará con otros medios. La propuesta debe distinguir qué puede comprobarse con el dron y qué requiere una revisión adicional.</p></div>
     </section>
     <section class="audiences-profile" aria-labelledby="seccion-4">
         <div class="audiences-profile-heading"><span class="audiences-number">04</span><h2 id="seccion-4">Cómo empezar</h2></div>
@@ -34,7 +34,7 @@
         <a href="/ite-iee/">ITE e IEE en Madrid</a>
         <a href="/diagnostico-fachadas/">Diagnóstico de fachadas</a>
         <a href="/inspeccion-cubiertas-filtraciones/">Inspección de cubiertas y filtraciones</a>
-        <a href="/para-quien/">Otros perfiles profesionales</a>
+        <a href="/casos/">Casos de mantenimiento de fachadas y cubiertas</a> <a href="/para-quien/">Otros perfiles profesionales</a>
     </nav>
 </div>
 <section class="audiences-contact"><div class="audiences-wrap"><h2>Cuéntenos qué necesita revisar.</h2><p>Indique la ubicación y el problema observado. Valoraremos el alcance de la inspección y la documentación necesaria para su caso.</p><a class="audiences-button" href="/contacto/">Solicitar presupuesto de inspección</a></div></section>

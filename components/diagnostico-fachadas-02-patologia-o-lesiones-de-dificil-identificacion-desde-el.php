@@ -78,7 +78,7 @@
 					medianeras, todo respaldado por evidencia visual en alta resolución y <a class="edx-context-link" href="/termografia-con-dron/">termografía</a> para detectar
 					pérdidas energéticas.
 				</p>
-                <p><a class="edx-context-link" href="/ampollas-abolsamiento-pintura-fachadas/">Ampollas y abolsamiento de pintura: diagnosticar la humedad antes de repintar la fachada.</a></p>
+                <p>Antes de repintar, conviene distinguir las <a class="edx-context-link" href="/ampollas-abolsamiento-pintura-fachadas/">ampollas de pintura</a> de las <a class="edx-context-link" href="/fisuras-fachada-barandilla-metalica/">fisuras junto a las barandillas</a> y las <a class="edx-context-link" href="/falta-goteron-voladizos-dinteles/">manchas bajo los dinteles</a>. Cada lesión requiere comprobaciones distintas.</p>
 			</div>
 		</div>
 	</div>

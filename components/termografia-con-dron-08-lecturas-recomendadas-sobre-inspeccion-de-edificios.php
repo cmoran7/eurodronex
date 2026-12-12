@@ -16,7 +16,7 @@
 						Lecturas recomendadas sobre inspección de edificios
 					</h2>
 					<p style="text-align: center; max-width: 760px; margin: 0 auto 36px; color: #555">
-						Profundiza sobre cómo aplicamos la termografía y las <a class="edx-context-link" href="/inspeccion-tecnica-con-drones/">inspecciones con dron</a> en fachadas y
+						Consulta cómo estudiamos las <a class="edx-context-link" href="/inspeccion-cubiertas-filtraciones/">posibles filtraciones en cubiertas</a> mediante la termografía y las <a class="edx-context-link" href="/inspeccion-tecnica-con-drones/">inspecciones con dron</a> en fachadas y
 						cubiertas:
 					</p>
 					<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px">
@@ -58,8 +58,7 @@
 								Cómo inspeccionar cubiertas sin riesgo ni andamios
 							</h3>
 							<p style="margin: 0; font-size: 0.95rem; color: #555">
-								Cubiertas accesibles desde el aire: cómo la termografía detecta filtraciones y
-								deterioros invisibles.
+								Qué detalles de la impermeabilización se pueden observar desde el aire.
 							</p>
 						</a>
 					</div>

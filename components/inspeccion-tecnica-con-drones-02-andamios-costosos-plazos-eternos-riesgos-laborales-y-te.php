@@ -26,7 +26,7 @@
 				data-id="15f1fd7"
 			>
 				<p>Para conocer el estado de determinadas zonas de un edificio, tradicionalmente puede ser necesario disponer de andamios, plataformas elevadoras, trabajos en altura, permisos, personal y tiempo antes incluso de realizar el análisis técnico.</p>
-				<p>Inspecciones técnicas de edificios (ITE/IEE), <a class="edx-context-link" href="/inspeccion-precompra/">evaluaciones pre-compra</a>, detección de patologías, seguros y siniestros, proyectos de rehabilitación.</p>
+				<p>Apoyo visual para <a class="edx-context-link" href="/ite-iee/">ITE e IEE en Madrid</a>, <a class="edx-context-link" href="/inspeccion-precompra/">evaluaciones pre-compra</a>, detección de patologías, seguros y siniestros, proyectos de rehabilitación.</p>
 			</div>
 		</div>
 		<div

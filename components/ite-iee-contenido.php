@@ -49,7 +49,7 @@
             <h3>Evitar medios auxiliares cuando sea posible</h3>
             <p>La inspección de fachadas sin andamios puede reducir tiempos de preparación y costes de acceso cuando la captura aérea permite realizar las comprobaciones previstas. Se valora la posibilidad de evitar plataformas elevadoras y otros medios auxiliares para la fase de observación.</p>
             <p>El vuelo depende de la ubicación, las autorizaciones y las condiciones de seguridad. No sustituye el acceso a interiores, los ensayos, las catas ni las verificaciones presenciales necesarias; tampoco acredita por sí solo la accesibilidad o la eficiencia energética.</p>
-            <nav class="audiences-services" aria-label="Servicios complementarios"><a href="/diagnostico-fachadas/">Diagnóstico de fachadas</a><a href="/inspeccion-cubiertas-filtraciones/">Cubiertas y filtraciones</a><a href="/termografia-con-dron/">Termografía como apoyo al diagnóstico</a></nav>
+            <nav class="audiences-services" aria-label="Servicios complementarios"><a href="/diagnostico-fachadas/">Diagnóstico de fachadas</a><a href="/inspeccion-cubiertas-filtraciones/">Cubiertas y filtraciones</a><a href="/termografia-con-dron/">Termografía como apoyo al diagnóstico</a><a href="/casos/">Ejemplos de lesiones en fachadas y cubiertas</a></nav>
         </div>
     </section>
     <section class="audiences-profile" aria-labelledby="encargo">
