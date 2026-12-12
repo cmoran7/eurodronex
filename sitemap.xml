@@ -12,7 +12,7 @@
     </url>
     <url>
         <loc>https://eurodronex.com/inspeccion-tecnica-con-drones/</loc>
-        <lastmod>2026-11-17</lastmod>
+        <lastmod>2026-12-12</lastmod>
         <changefreq>monthly</changefreq>
     </url>
     <url>
@@ -32,12 +32,12 @@
     </url>
     <url>
         <loc>https://eurodronex.com/streaming/</loc>
-        <lastmod>2026-11-17</lastmod>
+        <lastmod>2026-12-12</lastmod>
         <changefreq>monthly</changefreq>
     </url>
     <url>
         <loc>https://eurodronex.com/seguimiento-de-obra/</loc>
-        <lastmod>2026-11-17</lastmod>
+        <lastmod>2026-12-12</lastmod>
         <changefreq>monthly</changefreq>
     </url>
     <url>
@@ -47,12 +47,11 @@
     </url>
     <url>
         <loc>https://eurodronex.com/diagnostico-fachadas/</loc>
-        <lastmod>2026-11-17</lastmod>
+        <lastmod>2026-12-12</lastmod>
         <changefreq>monthly</changefreq>
     </url>
     <url>
-        <loc>https://eurodronex.com/blog/</loc>
-        <lastmod>2026-11-17</lastmod>
+        <loc>https://eurodronex.com/blog/</loc><lastmod>2026-12-12</lastmod>
         <changefreq>monthly</changefreq>
     </url>
     <url>
@@ -92,11 +91,12 @@
     </url>
     <url>
         <loc>https://eurodronex.com/para-quien/</loc>
+        <lastmod>2026-12-12</lastmod>
         <changefreq>monthly</changefreq>
     </url>
     <url>
         <loc>https://eurodronex.com/juntas-de-dilatacion-fachadas-cubiertas/</loc>
-        <lastmod>2026-11-17</lastmod>
+        <lastmod>2026-12-12</lastmod>
     </url>
     <url>
         <loc>https://eurodronex.com/mantenimiento-cubiertas-planas-no-transitables/</loc>
@@ -106,12 +106,14 @@
     <url><loc>https://eurodronex.com/inspeccion-cubiertas-filtraciones/</loc>
         <lastmod>2026-11-17</lastmod></url>
     <url><loc>https://eurodronex.com/ampollas-abolsamiento-pintura-fachadas/</loc>
-        <lastmod>2026-11-17</lastmod></url>
-    <url><loc>https://eurodronex.com/casos/</loc></url>
+        <lastmod>2026-12-12</lastmod></url>
+    <url><loc>https://eurodronex.com/casos/</loc><lastmod>2026-12-12</lastmod></url>
     <url><loc>https://eurodronex.com/eflorescencias-peto-cubierta-plana/</loc>
-        <lastmod>2026-11-17</lastmod></url>
+        <lastmod>2026-12-12</lastmod></url>
     <url>
         <loc>https://eurodronex.com/ite-iee/</loc>
-        <lastmod>2026-11-25</lastmod>
+        <lastmod>2026-12-12</lastmod>
     </url>
+    <url><loc>https://eurodronex.com/falta-goteron-voladizos-dinteles/</loc><lastmod>2026-12-12</lastmod></url>
+    <url><loc>https://eurodronex.com/fisuras-fachada-barandilla-metalica/</loc><lastmod>2026-12-12</lastmod></url>
 </urlset>

@@ -1,6 +1,6 @@
 <?php
-	$pageTitle = 'Peritación remota con drones de edificios | Eurodrónex';
-	$pageDescription = 'Videoperitación de daños en fachadas y cubiertas para peritos y aseguradoras. Imágenes en directo para la evaluación remota. Consulta tu caso.';
+	$pageTitle = 'Peritación remota con drones para aseguradoras | Eurodrónex';
+	$pageDescription = 'Evalúa daños en fachadas y cubiertas por videoperitación. El perito dirige la revisión a distancia con imágenes en directo. Solicita presupuesto.';
 	$pageCanonical = '/streaming/';
 	$pageKey = 'streaming';
 	include_once 'services/bootstrap.php';

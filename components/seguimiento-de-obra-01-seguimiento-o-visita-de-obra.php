@@ -7,7 +7,7 @@
 			class="elementor-element elementor-element-f2daf2a elementor-widget__width-initial elementor-widget elementor-widget-heading"
 			data-id="f2daf2a"
 		>
-			<h1 class="elementor-heading-title elementor-size-default">Seguimiento o visita de obra</h1>
+			<h1 class="elementor-heading-title elementor-size-default">Seguimiento de obras con drones</h1>
 		</div>
 		<div
 			class="elementor-element elementor-element-3453c45 elementor-widget elementor-widget-text-editor"

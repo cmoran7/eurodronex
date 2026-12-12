@@ -1,6 +1,6 @@
 <?php
-	$pageTitle = 'Seguimiento de obras con drones e imágenes | Eurodrónex';
-	$pageDescription = 'Documenta el avance de obra con capturas aéreas periódicas: acopios, maquinaria e incidencias visibles. Solicita presupuesto para tu proyecto.';
+	$pageTitle = 'Seguimiento de obras con drones en Madrid | Eurodrónex';
+	$pageDescription = 'Compara el avance de la obra entre visitas con imágenes aéreas fechadas. Documenta acopios e incidencias y solicita un presupuesto según la frecuencia.';
 	$pageCanonical = '/seguimiento-de-obra/';
 	$pageKey = 'seguimiento-de-obra';
 	include_once 'services/bootstrap.php';

@@ -1,6 +1,6 @@
 <?php
-	$pageTitle = 'Juntas de dilatación en fachadas: daños y revisión | Eurodrónex';
-	$pageDescription = 'Sellados deteriorados, fisuras y filtraciones en juntas de fachadas y cubiertas: qué revisar y cómo planificar el mantenimiento. Consulta tu caso.';
+	$pageTitle = 'Juntas de dilatación en fachadas y cubiertas | Eurodrónex';
+	$pageDescription = '¿El sellado de la junta se agrieta o se despega? Consulta qué revisar en fachada y cubierta para detectar filtraciones y planificar el mantenimiento.';
 	$pageCanonical = '/juntas-de-dilatacion-fachadas-cubiertas/';
 	$pageKey = 'juntas-de-dilatacion-fachadas-cubiertas';
 	$pageStyleKey = 'como-inspeccionar-cubiertas-sin-riesgo-ni-andamios';

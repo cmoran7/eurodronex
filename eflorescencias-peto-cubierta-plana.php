@@ -1,6 +1,6 @@
 <?php
-	$pageTitle = 'Manchas blancas en el peto: eflorescencias | Eurodrónex';
-	$pageDescription = 'Qué indican las eflorescencias en el peto de una cubierta plana y qué revisar antes de pintar. Solicita una inspección de humedades y deterioros.';
+	$pageTitle = 'Peto de cubierta con manchas blancas: qué revisar | Eurodrónex';
+	$pageDescription = '¿Por qué aparecen sales en el peto de una cubierta plana? Aprende a reconocer las eflorescencias y qué puntos revisar antes de volver a pintar.';
 	$pageCanonical = '/eflorescencias-peto-cubierta-plana/';
 	$pageKey = 'eflorescencias-peto-cubierta-plana';
 	$pageStyleKey = 'como-inspeccionar-cubiertas-sin-riesgo-ni-andamios';

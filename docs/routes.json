@@ -304,5 +304,21 @@
     "sections": [
       "ite-iee-contenido.php"
     ]
+  },
+  {
+    "path": "/falta-goteron-voladizos-dinteles/",
+    "file": "falta-goteron-voladizos-dinteles.php",
+    "title": "Falta de goterón en voladizos y dinteles | Eurodrónex",
+    "sections": [
+      "falta-goteron-voladizos-dinteles-contenido.php"
+    ]
+  },
+  {
+    "path": "/fisuras-fachada-barandilla-metalica/",
+    "file": "fisuras-fachada-barandilla-metalica.php",
+    "title": "Fisuras en la fachada junto a la barandilla | Eurodrónex",
+    "sections": [
+      "fisuras-fachada-barandilla-metalica-contenido.php"
+    ]
   }
 ]

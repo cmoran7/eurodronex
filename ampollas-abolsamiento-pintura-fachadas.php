@@ -1,6 +1,6 @@
 <?php
-	$pageTitle = 'Abolsamiento y ampollas de pintura en fachadas | Eurodrónex';
-	$pageDescription = '¿Se abomba la pintura de tu fachada? Conoce su relación con la humedad y qué revisar antes de repintar. Consulta tu caso de inspección con drones.';
+	$pageTitle = '¿Por qué se abomba la pintura de la fachada? | Eurodrónex';
+	$pageDescription = 'El abolsamiento de la pintura puede indicar humedad. Qué revisar en petos, anclajes y cubiertas para localizar la entrada de agua antes de repintar.';
 	$pageCanonical = '/ampollas-abolsamiento-pintura-fachadas/';
 	$pageKey = 'ampollas-abolsamiento-pintura-fachadas';
 	$pageStyleKey = 'como-inspeccionar-cubiertas-sin-riesgo-ni-andamios';

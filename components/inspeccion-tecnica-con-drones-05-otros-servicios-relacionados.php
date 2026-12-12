@@ -97,7 +97,7 @@
 					data-id="8297cad"
 				>
 					<h3 class="elementor-heading-title elementor-size-default">
-						<a href="/diagnostico-fachadas/">Inspección pre compra</a>
+						<a href="/diagnostico-fachadas/">Diagnóstico de fachadas</a>
 					</h3>
 				</div>
 				<div

@@ -1,6 +1,6 @@
 <?php
-    $pageTitle = 'ITE e IEE en Madrid | Inspección de edificios | EuroDroneX';
-    $pageDescription = 'ITE e IEE en Madrid para comunidades y administradores de fincas. Inspección técnica con apoyo de drones cuando sea viable. Solicite información y presupuesto.';
+    $pageTitle = 'ITE e IEE en Madrid para comunidades de propietarios | Eurodrónex';
+    $pageDescription = 'Consulta cuándo corresponde la ITE o el IEE en Madrid, qué incluye cada informe y qué datos necesita tu comunidad para solicitar presupuesto.';
     $pageCanonical = '/ite-iee/';
     $pageKey = 'ite-iee';
     $pageStyleKey = 'para-quien';

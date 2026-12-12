@@ -1,6 +1,6 @@
 <?php
-	$pageTitle = 'Inspección de patologías en fachadas de Madrid | Eurodrónex';
-	$pageDescription = 'Fisuras, desprendimientos o humedades en tu fachada: inspección con drones y valoración técnica en Madrid. Consulta tu caso y solicita presupuesto.';
+	$pageTitle = 'Inspección de fachadas con drones en Madrid | Eurodrónex';
+	$pageDescription = '¿Fisuras, humedades o desprendimientos? Revisamos la fachada y documentamos las lesiones, su gravedad y las prioridades de intervención. Consulta tu caso.';
 	$pageCanonical = '/diagnostico-fachadas/';
 	$pageKey = 'diagnostico-fachadas';
 	include_once 'services/bootstrap.php';

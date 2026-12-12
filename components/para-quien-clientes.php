@@ -54,7 +54,7 @@
             <p>Inspección posterior a un siniestro y transmisión en directo para facilitar la evaluación remota. Se coordina la toma de imágenes con las zonas que necesita revisar el profesional responsable de la valoración.</p>
             <p><strong>Cuándo puede ayudar:</strong> Documentar daños en puntos de difícil acceso o acompañar una revisión técnica a distancia.</p>
             <nav class="audiences-services" aria-label="Servicios para aseguradoras">
-                <a href="/streaming/">Peritaje en streaming <span aria-hidden="true">→</span></a>
+                <a href="/streaming/">Peritación remota con drones <span aria-hidden="true">→</span></a>
                 <a href="/inspeccion-tecnica-con-drones/">Inspección técnica <span aria-hidden="true">→</span></a>
             </nav>
         </div>
@@ -69,7 +69,7 @@
             <p>Documentación periódica de la ejecución para apoyar el seguimiento del proyecto. Las visitas en streaming permiten compartir la observación de la obra con la dirección facultativa y otros participantes que necesiten revisarla a distancia.</p>
             <p><strong>Cuándo puede ayudar:</strong> Comparar el estado de la obra entre visitas o documentar zonas que requieren una revisión técnica.</p>
             <nav class="audiences-services" aria-label="Servicios para promotoras">
-                <a href="/seguimiento-de-obra/">Seguimiento de obra <span aria-hidden="true">→</span></a>
+                <a href="/seguimiento-de-obra/">Seguimiento de obra con drones <span aria-hidden="true">→</span></a>
                 <a href="/streaming/">Visitas en streaming <span aria-hidden="true">→</span></a>
             </nav>
         </div>
